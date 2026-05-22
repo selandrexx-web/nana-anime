@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NANA — Reproductor estilo AnimeFLV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: linear-gradient(145deg, #FFF0F5 0%, #F5E6FF 55%, #FFE4F0 100%);
+  font-family: 'Nunito', sans-serif;
+  min-height: 100vh;
+}
+
+/* Strawberry background */
+.straw {
+  position: fixed;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.08;
+  font-size: 100px;
+  user-select: none;
+}
+
+/* Header estilo NANA */
+.header {
+  background: linear-gradient(135deg, rgba(255,133,161,0.15), rgba(155,93,229,0.15));
+  backdrop-filter: blur(10px);
+  padding: 2rem 1.5rem;
+  text-align: center;
+  border-bottom: 3px solid #FF85A1;
+  position: relative;
+  z-index: 1;
+}
+
+.header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 3rem;
+  background: linear-gradient(130deg, #FF85A1 0%, #9B5DE5 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.02em;
+}
+
+.header p {
+  color: #9B5DE5;
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+
+/* Contenedor principal */
+.container {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 2rem;
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+}
+
+/* Reproductor de video - elegante */
+.player-section {
+  flex: 2;
+  min-width: 300px;
+}
+
+.video-container {
+  background: rgba(255,255,255,0.9);
+  backdrop-filter: blur(12px);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(155,93,229,0.25);
+  border: 1px solid rgba(255,133,161,0.4);
+}
+
+#video-player {
+  width: 100%;
+  background: #000;
+  display: block;
+  outline: none;
+}
+
+/* Controles del reproductor */
+.player-controls {
+  background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(245,230,255,0.95));
+  backdrop-filter: blur(8px);
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  border-top: 1px solid rgba(255,133,161,0.3);
+}
+
+.episode-info {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  background: linear-gradient(135deg, rgba(255,133,161,0.2), rgba(155,93,229,0.2));
+  padding: 0.3rem 1rem;
+  border-radius: 40px;
+}
+
+.ep-badge {
+  background: linear-gradient(135deg, #FF85A1, #9B5DE5);
+  padding: 0.2rem 0.8rem;
+  border-radius: 20px;
+  font-weight: 800;
+  font-size: 0.8rem;
+  color: white;
+}
+
+.ep-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #4A154B;
+}
+
+.nav-buttons {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+}
+
+.nav-btn {
+  background: rgba(155,93,229,0.2);
+  border: none;
+  padding: 0.5rem 1.2rem;
+  border-radius: 40px;
+  color: #6A0DAD;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Nunito', sans-serif;
+}
+
+.nav-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #FF85A1, #9B5DE5);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(155,93,229,0.3);
+}
+
+.nav-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.fullscreen-btn {
+  background: linear-gradient(135deg, #FF85A1, #9B5DE5);
+  color: white;
+}
+
+.fullscreen-btn:hover {
+  filter: brightness(1.05);
+  transform: translateY(-2px);
+}
+
+.ep-counter {
+  background: rgba(155,93,229,0.15);
+  padding: 0.3rem 0.8rem;
+  border-radius: 30px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #9B5DE5;
+}
+
+/* Lista de episodios estilo frutal */
+.episodes-section {
+  flex: 1;
+  min-width: 280px;
+  background: rgba(255,255,255,0.75);
+  backdrop-filter: blur(12px);
+  border-radius: 24px;
+  padding: 1.2rem;
+  border: 1px solid rgba(255,133,161,0.4);
+  box-shadow: 0 8px 20px rgba(155,93,229,0.15);
+}
+
+.episodes-section h3 {
+  color: #FF85A1;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid rgba(255,133,161,0.4);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.1rem;
+}
+
+.search-ep {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border-radius: 40px;
+  border: 2px solid rgba(155,93,229,0.3);
+  background: rgba(255,255,255,0.8);
+  color: #4A154B;
+  margin-bottom: 1rem;
+  font-family: 'Nunito', sans-serif;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.search-ep:focus {
+  border-color: #FF85A1;
+}
+
+.search-ep::placeholder {
+  color: rgba(155,93,229,0.5);
+}
+
+.episodes-list {
+  max-height: 500px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.episode-item {
+  background: rgba(255,133,161,0.1);
+  padding: 0.7rem 1rem;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid transparent;
+}
+
+.episode-item:hover {
+  background: rgba(255,133,161,0.25);
+  transform: translateX(5px);
+  border-color: rgba(255,133,161,0.5);
+}
+
+.episode-item.active {
+  background: linear-gradient(135deg, rgba(255,133,161,0.25), rgba(155,93,229,0.25));
+  border-color: #9B5DE5;
+  box-shadow: 0 2px 8px rgba(155,93,229,0.2);
+}
+
+.ep-num {
+  font-weight: 800;
+  color: #FF85A1;
+  background: rgba(255,255,255,0.5);
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  font-size: 0.7rem;
+}
+
+.ep-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #4A154B;
+  flex: 1;
+  margin-left: 0.8rem;
+}
+
+.ep-play {
+  font-size: 1rem;
+  color: #9B5DE5;
+}
+
+/* Scrollbar bonita */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255,133,161,0.2);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #FF85A1, #9B5DE5);
+  border-radius: 10px;
+}
+
+/* Responsive */
+@media (max-width: 800px) {
+  .container {
+    flex-direction: column;
+  }
+  .player-controls {
+    flex-direction: column;
+  }
+  .straw {
+    opacity: 0.04;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Strawberries decorativas -->
+<div class="straw" style="top: 2%; left: 1%; transform: rotate(-18deg);">🍓</div>
+<div class="straw" style="top: 10%; right: 2%; transform: rotate(22deg);">🍓</div>
+<div class="straw" style="top: 40%; left: 0%; transform: rotate(-5deg);">🍓</div>
+<div class="straw" style="top: 70%; right: 1%; transform: rotate(12deg);">🍓</div>
+<div class="straw" style="bottom: 10%; left: 3%; transform: rotate(28deg);">🍓</div>
+<div class="straw" style="bottom: 5%; right: 4%; transform: rotate(-8deg);">🍓</div>
+
+<div class="header">
+  <h1>🍓 NANA 🍓</h1>
+  <p>47 episodios · Anime 2006 · Reproductor estilo AnimeFLV</p>
+</div>
+
+<div class="container">
+  <!-- Reproductor principal -->
+  <div class="player-section">
+    <div class="video-container">
+      <video id="video-player" controls>
+        <source id="video-source" src="" type="video/mp4">
+        Tu navegador no soporta video.
+      </video>
+      <div class="player-controls">
+        <div class="episode-info">
+          <span class="ep-badge" id="current-ep-badge">EP 1</span>
+          <span class="ep-title" id="current-ep-title">Dos chicas llamadas Nana</span>
+        </div>
+        <div class="nav-buttons">
+          <button class="nav-btn" id="prev-btn">◀ Anterior</button>
+          <span class="ep-counter" id="ep-counter">1 / 47</span>
+          <button class="nav-btn" id="next-btn">Siguiente ▶</button>
+          <button class="nav-btn fullscreen-btn" id="fullscreen-btn">⛶ Pantalla completa</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lista de episodios -->
+  <div class="episodes-section">
+    <h3>🍓 LISTA DE EPISODIOS</h3>
+    <input type="text" class="search-ep" id="search-ep" placeholder="🔍 Buscar episodio...">
+    <div class="episodes-list" id="episodes-list"></div>
+  </div>
+</div>
+
+<script>
+// ==============================================================
+// 📁 📁 📁 AQUÍ PONES LAS RUTAS DE TUS 47 VIDEOS 📁 📁 📁
+// ==============================================================
+// SOLO TIENES QUE CAMBIAR LAS RUTAS DENTRO DE LAS COMILLAS ""
+// EJEMPLO: 1: "capitulos/capitulo 1.mp4",
+//         2: "videos/Nana_02.mp4",
+//         3: "C:/MisVideos/episodio3.mp4",
+// ==============================================================
+
+const VIDEOS = {
+  // 👇👇👇 MODIFICA AQUÍ LAS RUTAS DE TUS VIDEOS 👇👇👇
+  1:  "capitulos/capitulo 1.mp4",
+  2:  "capitulos/capitulo 2.mp4",
+  3:  "capitulos/capitulo 3.mp4",
+  4:  "capitulos/capitulo 4.mp4",
+  5:  "capitulos/capitulo 5.mp4",
+  6:  "capitulos/capitulo 6.mp4",
+  7:  "capitulos/capitulo 7.mp4",
+  8:  "capitulos/capitulo 8.mp4",
+  9:  "capitulos/capitulo 9.mp4",
+  10: "capitulos/capitulo 10.mp4",
+  11: "capitulos/capitulo 11.mp4",
+  12: "capitulos/capitulo 12.mp4",
+  13: "capitulos/capitulo 13.mp4",
+  14: "capitulos/capitulo 14.mp4",
+  15: "capitulos/capitulo 15.mp4",
+  16: "capitulos/capitulo 16.mp4",
+  17: "capitulos/capitulo 17.mp4",
+  18: "capitulos/capitulo 18.mp4",
+  19: "capitulos/capitulo 19.mp4",
+  20: "capitulos/capitulo 20.mp4",
+  21: "capitulos/capitulo 21.mp4",
+  22: "capitulos/capitulo 22.mp4",
+  23: "capitulos/capitulo 23.mp4",
+  24: "capitulos/capitulo 24.mp4",
+  25: "capitulos/capitulo 25.mp4",
+  26: "capitulos/capitulo 26.mp4",
+  27: "capitulos/capitulo 27.mp4",
+  28: "capitulos/capitulo 28.mp4",
+  29: "capitulos/capitulo 29.mp4",
+  30: "capitulos/capitulo 30.mp4",
+  31: "capitulos/capitulo 31.mp4",
+  32: "capitulos/capitulo 32.mp4",
+  33: "capitulos/capitulo 33.mp4",
+  34: "capitulos/capitulo 34.mp4",
+  35: "capitulos/capitulo 35.mp4",
+  36: "capitulos/capitulo 36.mp4",
+  37: "capitulos/capitulo 37.mp4",
+  38: "capitulos/capitulo 38.mp4",
+  39: "capitulos/capitulo 39.mp4",
+  40: "capitulos/capitulo 40.mp4",
+  41: "capitulos/capitulo 41.mp4",
+  42: "capitulos/capitulo 42.mp4",
+  43: "capitulos/capitulo 43.mp4",
+  44: "capitulos/capitulo 44.mp4",
+  45: "capitulos/capitulo 45.mp4",
+  46: "capitulos/capitulo 46.mp4",
+  47: "capitulos/capitulo 47.mp4",
+  // 👆👆👆 MODIFICA AQUÍ LAS RUTAS DE TUS VIDEOS 👆👆👆
+};
+
+// Nombres de los episodios
+const EPISODE_NAMES = {
+  1: "Dos chicas llamadas Nana",
+  2: "Nana Osaki regresa a Tokio",
+  3: "El espectáculo de Trapnest",
+  4: "Blast sube al escenario",
+  5: "Un nuevo hogar en Tokio",
+  6: "La habitación 707",
+  7: "El corazón de Hachi",
+  8: "La historia de Nana Osaki",
+  9: "El sueño de Blast",
+  10: "El concierto de Trapnest",
+  11: "El regalo de Ren",
+  12: "Un reencuentro inesperado",
+  13: "La decisión de Nana",
+  14: "Juntas bajo el mismo techo",
+  15: "El pasado de Shin",
+  16: "La historia de Yasu",
+  17: "Nobu y sus sentimientos",
+  18: "El sueño en peligro",
+  19: "Trapnest en la cima",
+  20: "Ren y Nana Osaki",
+  21: "El deseo de Hachi",
+  22: "El secreto de Hachi",
+  23: "Amor y música",
+  24: "Un nuevo integrante en Blast",
+  25: "La gira de Trapnest",
+  26: "Recuerdos de infancia",
+  27: "El primer amor de Nana O.",
+  28: "Crisis en Blast",
+  29: "Una nueva vida que llega",
+  30: "Decisiones difíciles",
+  31: "Nana Osaki sola",
+  32: "El bebé de Hachi",
+  33: "Los celos de Ren",
+  34: "La verdad sobre Trapnest",
+  35: "Shin en apuros",
+  36: "El corazón de Nobu",
+  37: "El regreso de Reira",
+  38: "Yasu, el guardián",
+  39: "El pasado de Nana Osaki",
+  40: "El gran concierto",
+  41: "Separadas por el destino",
+  42: "Las lágrimas de Hachi",
+  43: "El accidente",
+  44: "La despedida",
+  45: "El final de Blast",
+  46: "Una nueva era",
+  47: "Siempre juntas"
+};
+
+// ==============================================================
+// NO TOCAR NADA DEBAJO DE ESTA LÍNEA (funciona automáticamente)
+// ==============================================================
+
+let currentEpisode = 1;
+let isFullscreen = false;
+
+const videoPlayer = document.getElementById('video-player');
+const videoSource = document.getElementById('video-source');
+const currentEpBadge = document.getElementById('current-ep-badge');
+const currentEpTitle = document.getElementById('current-ep-title');
+const epCounterSpan = document.getElementById('ep-counter');
+const prevBtn = document.getElementById('prev-btn');
+const nextBtn = document.getElementById('next-btn');
+const fullscreenBtn = document.getElementById('fullscreen-btn');
+const episodesList = document.getElementById('episodes-list');
+const searchInput = document.getElementById('search-ep');
+
+function loadEpisode(episodeId) {
+  if (episodeId < 1 || episodeId > 47) return;
+  
+  currentEpisode = episodeId;
+  const videoUrl = VIDEOS[episodeId];
+  const episodeName = EPISODE_NAMES[episodeId] || `Episodio ${episodeId}`;
+  
+  currentEpBadge.textContent = `EP ${episodeId}`;
+  currentEpTitle.textContent = episodeName;
+  epCounterSpan.textContent = `${episodeId} / 47`;
+  
+  prevBtn.disabled = (episodeId <= 1);
+  nextBtn.disabled = (episodeId >= 47);
+  
+  if (videoUrl) {
+    videoSource.src = videoUrl;
+    videoPlayer.load();
+    videoPlayer.play().catch(e => console.log("Autoplay bloqueado, haz clic en play"));
+  } else {
+    videoSource.src = "";
+    videoPlayer.load();
+    alert(`❌ No hay ruta configurada para el episodio ${episodeId}\n\n📁 Edita la sección VIDEOS en el código y añade la ruta correcta.\n\nEjemplo: ${episodeId}: "capitulos/capitulo ${episodeId}.mp4",`);
+  }
+  
+  renderEpisodesList();
+}
+
+function renderEpisodesList() {
+  const searchTerm = searchInput.value.toLowerCase();
+  episodesList.innerHTML = "";
+  
+  for (let i = 1; i <= 47; i++) {
+    const name = EPISODE_NAMES[i];
+    const matches = name.toLowerCase().includes(searchTerm) || 
+                    `episodio ${i}`.includes(searchTerm) || 
+                    `ep ${i}`.includes(searchTerm) ||
+                    `capitulo ${i}`.includes(searchTerm);
+    
+    if (searchTerm && !matches) continue;
+    
+    const div = document.createElement('div');
+    div.className = `episode-item ${currentEpisode === i ? 'active' : ''}`;
+    div.innerHTML = `
+      <span class="ep-num">EP ${i}</span>
+      <span class="ep-name">${name}</span>
+      <span class="ep-play">▶</span>
+    `;
+    div.onclick = () => loadEpisode(i);
+    episodesList.appendChild(div);
+  }
+}
+
+function nextEpisode() {
+  if (currentEpisode < 47) loadEpisode(currentEpisode + 1);
+}
+
+function prevEpisode() {
+  if (currentEpisode > 1) loadEpisode(currentEpisode - 1);
+}
+
+function toggleFullscreen() {
+  const container = document.querySelector('.video-container');
+  if (!isFullscreen) {
+    if (container.requestFullscreen) {
+      container.requestFullscreen().then(() => {
+        isFullscreen = true;
+        fullscreenBtn.innerHTML = '🗗 Salir pantalla completa';
+      }).catch(err => console.log);
+    } else if (container.webkitRequestFullscreen) {
+      container.webkitRequestFullscreen();
+      isFullscreen = true;
+      fullscreenBtn.innerHTML = '🗗 Salir pantalla completa';
+    }
+  } else {
+    if (document.exitFullscreen) {
+      document.exitFullscreen().then(() => {
+        isFullscreen = false;
+        fullscreenBtn.innerHTML = '⛶ Pantalla completa';
+      });
+    } else if (document.webkitExitFullscreen) {
+      document.webkitExitFullscreen();
+      isFullscreen = false;
+      fullscreenBtn.innerHTML = '⛶ Pantalla completa';
+    }
+  }
+}
+
+// Eventos fullscreen
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+    isFullscreen = false;
+    fullscreenBtn.innerHTML = '⛶ Pantalla completa';
+  } else {
+    isFullscreen = true;
+    fullscreenBtn.innerHTML = '🗗 Salir pantalla completa';
+  }
+});
+
+document.addEventListener('webkitfullscreenchange', () => {
+  if (!document.webkitFullscreenElement) {
+    isFullscreen = false;
+    fullscreenBtn.innerHTML = '⛶ Pantalla completa';
+  } else {
+    isFullscreen = true;
+    fullscreenBtn.innerHTML = '🗗 Salir pantalla completa';
+  }
+});
+
+// Event listeners
+prevBtn.addEventListener('click', prevEpisode);
+nextBtn.addEventListener('click', nextEpisode);
+fullscreenBtn.addEventListener('click', toggleFullscreen);
+searchInput.addEventListener('input', renderEpisodesList);
+
+// Teclado: flechas izquierda/derecha
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft') { 
+    prevEpisode(); 
+    e.preventDefault();
+  }
+  if (e.key === 'ArrowRight') { 
+    nextEpisode(); 
+    e.preventDefault();
+  }
+  // Escape para salir de pantalla completa
+  if (e.key === 'Escape' && isFullscreen) {
+    if (document.exitFullscreen) document.exitFullscreen();
+    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+  }
+});
+
+// Cargar primer episodio
+loadEpisode(1);
+</script>
+</body>
+</html>
